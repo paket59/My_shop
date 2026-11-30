@@ -1,13 +1,16 @@
 from aiogram import Router, F, Bot
-from aiogram.types import CallbackQuery, InlineKeyboardMarkup
+from aiogram.types import CallbackQuery
 from aiogram.utils.keyboard import InlineKeyboardBuilder
 
 from bot_utils.cart_text import generate_cart_text
-from database.utils import db_get_product_for_delete, db_increase_product_quantity, db_get_cart_items
+from database.utils import db_get_product_for_delete, db_increase_product_quantity, db_get_cart_items, \
+    db_decrease_product_quantity
+from keyboards.inline import cart_actions_kb
 
 router = Router()
 
-@router.callback_query(F.data=='choose_to_add')
+
+@router.callback_query(F.data == 'choose_to_add')
 async def choose_product_to_add(callback: CallbackQuery):
     '''Выбор товара для добавления'''
     chat_id = callback.from_user.id
@@ -23,7 +26,7 @@ async def choose_product_to_add(callback: CallbackQuery):
     await callback.answer()
 
 
-@router.callback_query(F.data=='choose_to_add')
+@router.callback_query(F.data == 'choose_to_add')
 async def choose_product_to_add(callback: CallbackQuery):
     '''Выбор товара для добавления'''
     chat_id = callback.from_user.id
@@ -57,6 +60,34 @@ async def increase_quantity(callback: CallbackQuery):
                                      reply_markup=builder.as_markup())
     await callback.answer('Количество увеличено')
 
+
 @router.callback_query(F.data.startwith('decrease_'))
-async def decrease_quantity(callback: CallbackQuery):
-    pass
+async def decrease_quantity(callback: CallbackQuery, bot: Bot):
+    '''Обработка кнопки уменьшения количества'''
+    cart_id = int(callback.data.split('_')[1])
+    db_decrease_product_quantity(cart_id)
+    user_id = callback.from_user.id
+    cart_items = db_get_cart_items(user_id)
+    if not cart_items:
+        try:
+            await callback.message.delete()
+            await bot.delete_messages(
+                chat_id=callback.message.chat.id,
+                message_id=callback.message.message_id - 1)
+        except Exception as e:
+            print(f'не удалось удалить сообщение: {e}')
+
+        await bot.send_message(
+            chat_id=callback.message.chat.id,
+            text='Ваша корзина пуста')
+    else:
+        text = generate_cart_text(cart_items)
+        keyboard = cart_actions_kb()
+        await callback.message.edit.edit_text(text=text, reply_markup=keyboard)
+    await callback.answer('количество уменьшено')
+
+@router.callback_query(F.data.startwith == 'back_to_cart_review')
+async def back_to_cart(callback: CallbackQuery):
+    '''Кнопка возвращения в корзину'''
+    await callback.message.edit_text(text='Это ваша корзина', reply_markup=cart_actions_kb())
+

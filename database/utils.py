@@ -238,3 +238,6 @@ def db_get_product_for_delete(chat_id):
 
 def db_increase_product_quantity(cart_id):
     pass
+
+def db_decrease_product_quantity(cart_id):
+    pass
