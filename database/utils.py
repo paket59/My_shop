@@ -241,3 +241,6 @@ def db_increase_product_quantity(cart_id):
 
 def db_decrease_product_quantity(cart_id):
     pass
+
+def db_update_user_language(telegram_id, lang):
+    pass
