@@ -78,3 +78,10 @@ def get_language_kb():
     return builder.as_markup()
 
 
+def db_get_delete_confirm():
+    '''потвержджение удаления аккаунта'''
+    builder = InlineKeyboardBuilder()
+    builder.button(text='✔ ДА ✔', callback_data='delete_confirm')
+    builder.button(text='❌ НЕТ ❌', callback_data='settings_menu')
+    builder.adjust(1, 1)
+    return builder.as_markup()

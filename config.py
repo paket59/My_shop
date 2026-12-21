@@ -6,4 +6,4 @@ load_dotenv()
 
 TOKEN = getenv('TOKEN')
 
-ADMIN_ID = int(os.getenv('ADMIN_ID', 0))
+ADMIN_ID = os.getenv('ADMIN_ID')
